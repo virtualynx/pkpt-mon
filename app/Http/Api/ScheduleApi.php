@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Http\Api;
+
+use App\Dto\ApiResponse;
+use App\Models\Masters\DoctypeRequirement;
+use App\Models\Schedule;
+use App\Models\TrxRequest;
+use App\Models\TrxRequestDocument;
+use App\Models\TrxRevisionNotes;
+use App\Services\PermitService;
+use App\Services\PositionService;
+use Carbon\Carbon;
+use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
+
+class ScheduleApi extends Controller
+{
+    public function __construct(){
+    }
+    
+    public function dt_list(){
+        $params = request()->all();
+
+        // $rs = $permitService->listUnverifiedRequest();
+        $rs = Schedule::query()
+            ->where('is_disabled', 0)
+            // ->where('status', TrxRequest::STATUS_PROCESS)
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        $totalRecords = $filteredRecords = count($rs);
+
+        // $user = userinfo();
+
+        $data = [];
+        $index = 1;
+        foreach ($rs as $row) {
+            $data[] = [
+                'DT_RowIndex' => $index++,
+                'sch_id' => $row->sch_id,
+                'name' => $row->name,
+                'description' => $row->description,
+                'is_pkpt' => $row->is_pkpt,
+                // 'planned_from' => $row->created_at->format('d-m-Y H:i'),
+                'planned_from' => $row->created_at->format('d-m-Y'),
+                'planned_to' => $row->created_at->format('d-m-Y'),
+                'actions' => null, // Will be filled by JS
+                // 'is_own' => $row->created_by == $user->user_id
+            ];
+        }
+
+        return response()->json([
+            'draw' => $params['draw'],
+            'recordsTotal' => $totalRecords,
+            'recordsFiltered' => $filteredRecords,
+            'data' => $data
+        ]);
+    }
+    
+    public function save(){
+        $params = request()->all();
+
+        // $params = request()->validate([
+        //     'name' => 'required|string|max:255',
+        //     'description' => 'nullable|string',
+        //     'planned_from' => 'required|date',
+        //     'planned_to' => 'required|date|after_or_equal:jadwal_mulai',
+        //     'is_pkpt' => 'boolean'
+        // ]);
+
+        // Konversi format tanggal jika diperlukan
+        $planned_from = Carbon::createFromFormat('m/d/Y', $params['planned_from'])->format('Y-m-d');
+        $planned_to = Carbon::createFromFormat('m/d/Y', $params['planned_to'])->format('Y-m-d');
+
+        $schedule = Schedule::create([
+            'name' => $params['name'],
+            'description' => $params['description'] ?? null,
+            'planned_from' => $planned_from,
+            'planned_to' => $planned_to,
+            'is_pkpt' => isset($params['is_pkpt'])
+        ]);
+
+        return response()->json(new ApiResponse());
+    }
+    
+    public function info($sch_id){
+        $params = request()->all();
+
+        $sched = Schedule::query()
+            ->where('sch_id', $sch_id)
+            ->first();
+
+        return response()->json(new ApiResponse($sched));
+    }
+}

@@ -1,0 +1,234 @@
+@extends('app')
+
+@section('title', 'PKPT')
+
+@section('content')
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Daftar PKPT</h3>
+            <div class="card-tools">
+                <a href="javascript:void(0)" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#pkptModal">
+                    <i class="bi bi-plus-circle"></i> Tambah PKPT
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <table id="table_pkpt" class="table table-bordered table-hover w-100">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nama</th>
+                        <th>Deskripsi</th>
+                        <th>Jadwal Mulai</th>
+                        <th>Jadwal Selesai</th>
+                        <th>Status PKPT</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="pkptModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Tambah PKPT</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <form action="#" method="POST">
+                    @csrf
+
+                    <input type="hidden" name="edit_id">     
+                    <div class="modal-body">
+                        <div class="form-group mb-3">
+                            <label for="nama">Nama</label>
+                            <input type="text" class="form-control" id="nama" name="name" required>
+                        </div>
+                        
+                        <div class="form-group mb-3">
+                            <label for="deskripsi">Deskripsi (Opsional)</label>
+                            <textarea class="form-control wysiwyg" id="deskripsi" name="description" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="jadwal_mulai">Jadwal Mulai</label>
+                                    <input type="text" class="form-control datepicker" id="jadwal_mulai" name="planned_from" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="jadwal_selesai">Jadwal Selesai</label>
+                                    <input type="text" class="form-control datepicker" id="jadwal_selesai" name="planned_to" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="is_pkpt" name="is_pkpt" checked>
+                            <label class="form-check-label" for="is_pkpt">Is PKPT ?</label>
+                        </div>
+                        
+                        <div id="realize_panel" class="row mb-3" style="display: none;">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="realize_mulai">Realisasi Mulai</label>
+                                    <input type="text" class="form-control datepicker" id="realize_mulai" name="realized_from">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="realize_selesai">Realisasi Selesai</label>
+                                    <input type="text" class="form-control datepicker" id="realize_selesai" name="realized_to">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@include('components.import_datatable')
+@include('components.import_wysiwyg')
+@include('components.import_datepicker')
+
+@push('scripts')
+    <script>
+        var dt_table;
+        
+        $(document).ready(function() {
+            // Add click handler for the "Tambah PKPT" button
+            $('.btn-primary[data-bs-target="#pkptModal"]').on('click', function() {
+                // Reset form and ensure it's in create mode
+                $('form')[0].reset();
+                $('.modal-title').text('Tambah PKPT');
+                $('[name="edit_id"]').val('');
+                
+                $('#nama').val('');
+                $('#deskripsi').summernote('code', '');
+                // Reset datepickers to current date
+                $('#jadwal_mulai').datepicker('setDate', new Date());
+                $('#jadwal_selesai').datepicker('setDate', new Date());
+                
+                // Ensure checkbox is checked by default
+                $('#is_pkpt').prop('checked', true);
+                
+                // Hide realize panel for create mode
+                $('#realize_panel').hide();
+            });
+
+            dt_table = $('#table_pkpt').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url: "{{ url('api/sched/dt_list') }}",
+                    type: 'GET',
+                    data: function(d) {
+                        d._token = "{{ csrf_token() }}";
+                    }
+                },
+                columns: [
+                    { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+                    { data: 'name', name: 'name' },
+                    { data: 'description', name: 'description' },
+                    { data: 'planned_from', name: 'planned_from' },
+                    { data: 'planned_to', name: 'planned_to' },
+                    { 
+                        data: 'is_pkpt', 
+                        name: 'is_pkpt',
+                        render: function(data, type, row) {
+                            return `<span class="badge ${data ? 'bg-success' : 'bg-secondary'}">${data ? 'Ya' : 'Tidak'}</span>`;
+                        }
+                    },
+                    {
+                        data: 'actions',
+                        name: 'actions',
+                        orderable: false,
+                        searchable: false,
+                        render: function(data, type, row) {
+                            return `
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-warning edit-btn" data-id="${row.sch_id}">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger delete-btn" data-id="${row.sch_id}" data-name="${row.name}">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            `;
+                        }
+                    }
+                ],
+                drawCallback: function(settings) {
+                },
+            });
+
+            $('#table_pkpt').on('click', '.edit-btn', function() {
+                const id = $(this).data('id');
+                
+                // Fetch data and populate modal
+                $.get("{{ url('api/sched/info') }}/" + id, function(response) {
+                    // Populate form fields with data
+                    $('#nama').val(response.data.name);
+                    // $('#deskripsi').val(response.data.description);
+                    $('#deskripsi').summernote('code', response.data.description);
+                    $('#jadwal_mulai').datepicker('setDate', new Date(response.data.planned_from));
+                    $('#jadwal_selesai').datepicker('setDate', new Date(response.data.planned_to));
+                    $('#is_pkpt').prop('checked', response.data.is_pkpt);
+                    
+                    // Change modal title and add hidden ID field
+                    $('.modal-title').text('Edit PKPT');
+                    // $('form').append('<input type="hidden" name="id" id="edit_id" value="' + data.id + '">');
+                    $('[name="edit_id"]').val(id);
+                    
+                    // Show realize panel for edit mode
+                    $('#realize_panel').show();
+                    
+                    // Show modal
+                    $('#pkptModal').modal('show');
+                });
+            });
+
+            $('#table_pkpt').on('click', '.delete-btn', function() {
+                const id = $(this).data('id');
+                const name = $(this).data('name');
+                
+                if(confirm(`Yakin menghapus PKPT "${name}"?`)) {
+                    // Add delete AJAX call here
+                }
+            });
+            
+            // Set default to current date
+            $('#jadwal_mulai').datepicker('setDate', new Date());
+            $('#jadwal_selesai').datepicker('setDate', new Date());
+        });
+
+        $('form').on('submit', function(e) {
+            e.preventDefault();
+            
+            $.ajax({
+                url: "{{ url('api/sched/save') }}",
+                type: 'POST',
+                data: $(this).serialize(),
+                success: function(response) {
+                    $('#pkptModal').modal('hide');
+                    dt_table.ajax.reload();
+                },
+                error: function(xhr) {
+                    alert('Error: ' + xhr.responseText);
+                }
+            });
+        });
+    </script>
+@endpush

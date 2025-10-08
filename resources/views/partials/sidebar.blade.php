@@ -35,21 +35,37 @@
                         <p>Dashboard</p>
                     </a>
                 </li> --}}
-
-                <li class="nav-header">Documents</li>
-
+                
                 <li class="nav-item">
                     <a href="{{ url('/docs') }}" class="nav-link">
-                        <i class="nav-icon bi bi-search"></i>
-                        <p>Search Document</p>
+                        <i class="nav-icon bi bi-speedometer"></i>
+                        <p>Dashboard</p>
+                    </a>              
+                </li>
+
+                <li class="nav-header">PKPT</li>
+
+                <li class="nav-item">
+                    <a href="{{ url('/sched') }}" class="nav-link">
+                        <i class="nav-icon bi bi-calendar-week"></i>
+                        <p>Rencana PKPT</p>
                     </a>              
                 </li>
 
                 <li class="nav-item">
                     <a href="{{ url('/docs/upload') }}" class="nav-link">
-                        <i class="nav-icon bi bi-clipboard-fill"></i>
-                        <p>Upload Document</p>
+                        <i class="nav-icon bi bi-person-walking"></i>
+                        <p>Laporan</p>
                     </a>
+                </li>
+
+                <li class="nav-header">Admin</li>
+
+                <li class="nav-item">
+                    <a href="{{ url('/docs') }}" class="nav-link">
+                        <i class="nav-icon bi bi-person-lines-fill"></i>
+                        <p>Manajemen User</p>
+                    </a>              
                 </li>
             </ul>
             <!--end::Sidebar Menu-->
