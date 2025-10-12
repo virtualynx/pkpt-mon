@@ -15,8 +15,10 @@ Route::prefix('sso')->group(function () {
     Route::get('/logout', [SsoController::class, 'logout']);
 });
 
+Route::get('/', [HomeController::class, 'index']);
+
 Route::middleware(['sso_login'])->group(function () {
-    Route::get('/', [HomeController::class, 'index']);
+    Route::get('/dashboard', [HomeController::class, 'dashboard']);
 
     Route::prefix('sched')->group(function () {
         Route::get('/', [ScheduleController::class, 'index']);

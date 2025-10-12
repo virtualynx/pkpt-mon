@@ -37,7 +37,14 @@
                 </li> --}}
                 
                 <li class="nav-item">
-                    <a href="{{ url('/docs') }}" class="nav-link">
+                    <a href="{{ url('/') }}" class="nav-link">
+                        <i class="nav-icon bi bi-house"></i>
+                        <p>Beranda</p>
+                    </a>              
+                </li>
+                
+                <li class="nav-item">
+                    <a href="{{ url('/dashboard') }}" class="nav-link">
                         <i class="nav-icon bi bi-speedometer"></i>
                         <p>Dashboard</p>
                     </a>              
