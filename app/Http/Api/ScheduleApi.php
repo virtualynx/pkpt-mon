@@ -44,8 +44,8 @@ class ScheduleApi extends Controller
                 'description' => $row->description,
                 'is_pkpt' => $row->is_pkpt,
                 // 'planned_from' => $row->created_at->format('d-m-Y H:i'),
-                'planned_from' => $row->created_at->format('d-m-Y'),
-                'planned_to' => $row->created_at->format('d-m-Y'),
+                'planned_from' => $row->planned_from->format('d-m-Y'),
+                'planned_to' => $row->planned_to->format('d-m-Y'),
                 'actions' => null, // Will be filled by JS
                 // 'is_own' => $row->created_by == $user->user_id
             ];
@@ -75,6 +75,7 @@ class ScheduleApi extends Controller
         $planned_to = Carbon::createFromFormat('m/d/Y', $params['planned_to'])->format('Y-m-d');
 
         $schedule = Schedule::create([
+            'unit_id' => $params['unit'],
             'name' => $params['name'],
             'description' => $params['description'] ?? null,
             'planned_from' => $planned_from,

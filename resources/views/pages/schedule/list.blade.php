@@ -1,3 +1,7 @@
+@php
+    use App\Services\RoleService;
+@endphp
+
 @extends('app')
 
 @section('title', 'PKPT')
@@ -43,6 +47,17 @@
 
                     <input type="hidden" name="edit_id">     
                     <div class="modal-body">
+                        @if ($units)
+                            <div class="form-group mb-3">
+                                <label for="unit">Unit</label>
+                                <select name="unit" id="unit" class="form-control">
+                                    @foreach($units as $unit)
+                                        <option value="{{ $unit->unit_id }}">{{ $unit->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        @endif
+
                         <div class="form-group mb-3">
                             <label for="nama">Nama</label>
                             <input type="text" class="form-control" id="nama" name="name" required>

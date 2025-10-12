@@ -2,16 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\RoleService;
 use Illuminate\Routing\Controller;
 
 class ScheduleController extends Controller
 {
-    public function __construct()
-    {
+    private $roleService;
+
+    public function __construct(
+        RoleService $roleService
+    ){
+        $this->roleService = $roleService;
     }
 
     public function index(){
-        return view('pages.schedule.list');
+        $userinfo = userinfo();
+
+        $user_id = $userinfo->user_id;
+
+        $units = $this->roleService->getUnitsByUserId($user_id);
+
+        return view('pages.schedule.list', [
+            'units' => $units,
+        ]);
         // return redirect('docs');
     }
 }

@@ -15,4 +15,11 @@ class Schedule extends Model
     protected $primaryKey = 'sch_id';
 
     protected $guarded = [];
+
+    protected $casts = [
+        'planned_from' => 'date',
+        'planned_to' => 'date',
+        'realized_from' => 'date',
+        'realized_to' => 'date',
+    ];
 }
