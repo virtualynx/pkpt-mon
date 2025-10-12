@@ -193,25 +193,33 @@
                 const id = $(this).data('id');
                 
                 // Fetch data and populate modal
-                $.get("{{ url('api/sched/info') }}/" + id, function(response) {
-                    // Populate form fields with data
-                    $('#nama').val(response.data.name);
-                    // $('#deskripsi').val(response.data.description);
-                    $('#deskripsi').summernote('code', response.data.description);
-                    $('#jadwal_mulai').datepicker('setDate', new Date(response.data.planned_from));
-                    $('#jadwal_selesai').datepicker('setDate', new Date(response.data.planned_to));
-                    $('#is_pkpt').prop('checked', response.data.is_pkpt);
-                    
-                    // Change modal title and add hidden ID field
-                    $('.modal-title').text('Edit PKPT');
-                    // $('form').append('<input type="hidden" name="id" id="edit_id" value="' + data.id + '">');
-                    $('[name="edit_id"]').val(id);
-                    
-                    // Show realize panel for edit mode
-                    $('#realize_panel').show();
-                    
-                    // Show modal
-                    $('#pkptModal').modal('show');
+                $.ajax({
+                    url: "{{ url('api/sched/info') }}/" + id,
+                    type: 'GET',
+                    success: function(response) {
+                        // Your existing success logic
+                        $('#nama').val(response.data.name);
+                        $('#deskripsi').summernote('code', response.data.description);
+                        $('#jadwal_mulai').datepicker('setDate', new Date(response.data.planned_from));
+                        $('#jadwal_selesai').datepicker('setDate', new Date(response.data.planned_to));
+                        $('#is_pkpt').prop('checked', response.data.is_pkpt);
+                        
+                        $('.modal-title').text('Edit PKPT');
+                        $('[name="edit_id"]').val(id);
+                        $('#realize_panel').show();
+                        $('#pkptModal').modal('show');
+                    },
+                    beforeSend: function() {
+                        // This runs before request is sent
+                        console.log('Starting request for ID:', id);
+                        Loading.show();
+                    },
+                    complete: function() {
+                        // This runs after request completes (success or error)
+                        console.log('Request completed');
+                        Loading.hide();
+                    },
+                    error: Utils.ajaxErrorHandler
                 });
             });
 
@@ -220,7 +228,25 @@
                 const name = $(this).data('name');
                 
                 if(confirm(`Yakin menghapus PKPT "${name}"?`)) {
-                    // Add delete AJAX call here
+                    $.ajax({
+                        url: "{{ url('api/sched/delete') }}",
+                        type: 'POST',
+                        dataType: 'json',
+                        data: {
+                            sch_id: id
+                        },
+                        success: function(res) {
+                            dt_table.ajax.reload();
+                            Modal.showSuccess('Berhasil dihapus');
+                        },
+                        beforeSend: function() {
+                            Loading.show(`Menghapus ${name}...`);
+                        },
+                        complete: function() {
+                            Loading.hide();
+                        },
+                        error: Utils.ajaxErrorHandler
+                    });
                 }
             });
             
@@ -242,6 +268,12 @@
                 },
                 error: function(xhr) {
                     alert('Error: ' + xhr.responseText);
+                },
+                beforeSend: (xhr)=>{
+                    Loading.show('Menyimpan data ...');
+                },
+                complete: (xhr, status)=>{
+                    Loading.hide();
                 }
             });
         });

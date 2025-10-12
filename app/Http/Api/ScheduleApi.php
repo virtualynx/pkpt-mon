@@ -95,4 +95,13 @@ class ScheduleApi extends Controller
 
         return response()->json(new ApiResponse($sched));
     }
+    
+    public function delete(){
+        $params = request()->all();
+
+        $sch = Schedule::find($params['sch_id']);
+        $sch->delete();
+
+        return response()->json(new ApiResponse());
+    }
 }

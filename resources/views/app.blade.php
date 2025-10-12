@@ -43,6 +43,43 @@
     </head>
     <body class="@yield('body-class', 'layout-fixed sidebar-expand-lg bg-body-tertiary')">
 
+        {{-- Loading --}}
+        <style>
+            .global-loading-overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 9999;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .loading-spinner {
+                text-align: center;
+                color: white;
+            }
+
+            .loading-spinner .spinner-border {
+                width: 3rem;
+                height: 3rem;
+            }
+        </style>
+        <!-- Global Loading Overlay -->
+        <div id="globalLoadingOverlay" class="global-loading-overlay d-none">
+            <div class="loading-spinner">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Memproses permohonan...</p>
+            </div>
+        </div>
+        {{-- End Loading --}}
+
+
         @include('components.modal')
 
         <!--begin::App Wrapper-->
@@ -152,6 +189,8 @@
         {{-- <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script> --}}
         <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
         <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+
+        @include('components.scripts')
         
         @stack('scripts') <!-- For JS stacks -->
     </body>
