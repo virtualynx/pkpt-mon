@@ -37,6 +37,16 @@ class ScheduleApi extends Controller
         $data = [];
         $index = 1;
         foreach ($rs as $row) {
+            $planned_from = $row->planned_from->format('d-m-Y');
+            $planned_to = $row->planned_to->format('d-m-Y');
+
+            $realization = '<span class="text-danger">Belum realisasi</span>';
+            if(!empty($row->realized_from) && !empty($row->realized_to)){
+                $realized_from = $row->realized_from->format('d-m-Y');
+                $realized_to = $row->realized_to->format('d-m-Y');
+                $realization = format_date_view($realized_from)."</br> s.d </br>".format_date_view($realized_to);
+            }
+
             $data[] = [
                 'DT_RowIndex' => $index++,
                 'sch_id' => $row->sch_id,
@@ -44,8 +54,12 @@ class ScheduleApi extends Controller
                 'description' => $row->description,
                 'is_pkpt' => $row->is_pkpt,
                 // 'planned_from' => $row->created_at->format('d-m-Y H:i'),
-                'planned_from' => $row->planned_from->format('d-m-Y'),
-                'planned_to' => $row->planned_to->format('d-m-Y'),
+                'planned_from' => $planned_from,
+                'planned_to' => $planned_to,
+
+                'planning' => format_date_view($planned_from)."</br> s.d </br>".format_date_view($planned_to),
+                'realization' => $realization,
+
                 'actions' => null, // Will be filled by JS
                 // 'is_own' => $row->created_by == $user->user_id
             ];

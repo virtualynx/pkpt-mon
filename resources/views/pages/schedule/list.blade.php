@@ -23,8 +23,8 @@
                         <th>#</th>
                         <th>Nama</th>
                         <th>Deskripsi</th>
-                        <th>Jadwal Mulai</th>
-                        <th>Jadwal Selesai</th>
+                        <th>Tanggal Rencana</th>
+                        <th>Tanggal Realisasi</th>
                         <th>Status PKPT</th>
                         <th>Aksi</th>
                     </tr>
@@ -157,8 +157,8 @@
                     { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                     { data: 'name', name: 'name' },
                     { data: 'description', name: 'description' },
-                    { data: 'planned_from', name: 'planned_from' },
-                    { data: 'planned_to', name: 'planned_to' },
+                    { data: 'planning', name: 'planning' },
+                    { data: 'realization', name: 'realization' },
                     { 
                         data: 'is_pkpt', 
                         name: 'is_pkpt',
