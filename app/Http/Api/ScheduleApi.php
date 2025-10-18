@@ -74,14 +74,28 @@ class ScheduleApi extends Controller
         $planned_from = Carbon::createFromFormat('m/d/Y', $params['planned_from'])->format('Y-m-d');
         $planned_to = Carbon::createFromFormat('m/d/Y', $params['planned_to'])->format('Y-m-d');
 
-        $schedule = Schedule::create([
-            'unit_id' => $params['unit'],
-            'name' => $params['name'],
-            'description' => $params['description'] ?? null,
-            'planned_from' => $planned_from,
-            'planned_to' => $planned_to,
-            'is_pkpt' => isset($params['is_pkpt'])
-        ]);
+        $schedule = null;
+        if(empty($params['edit_id'])){
+            $schedule = new Schedule([
+                'unit_id' => $params['unit_id'],
+                'name' => $params['name'],
+                'description' => $params['description'] ?? null,
+                'planned_from' => $planned_from,
+                'planned_to' => $planned_to,
+                'is_pkpt' => isset($params['is_pkpt'])
+            ]);
+        }else{
+            $schedule = Schedule::where('sch_id', $params['edit_id'])->first();
+
+            $data = $params;
+            unset($data['edit_id']);
+            $data['planned_from'] = $planned_from;
+            $data['planned_to'] = $planned_to;
+            $data['is_pkpt'] = isset($params['is_pkpt']) && $params['is_pkpt'] == 'on';
+            $schedule->update($data);
+        }
+
+        $schedule->save();
 
         return response()->json(new ApiResponse());
     }

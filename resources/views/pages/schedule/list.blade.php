@@ -50,7 +50,7 @@
                         @if ($units)
                             <div class="form-group mb-3">
                                 <label for="unit">Unit</label>
-                                <select name="unit" id="unit" class="form-control">
+                                <select name="unit_id" id="unit" class="form-control">
                                     @foreach($units as $unit)
                                         <option value="{{ $unit->unit_id }}">{{ $unit->name }}</option>
                                     @endforeach
