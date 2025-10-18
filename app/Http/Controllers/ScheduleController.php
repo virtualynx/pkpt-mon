@@ -27,4 +27,16 @@ class ScheduleController extends Controller
         ]);
         // return redirect('docs');
     }
+
+    public function report(){
+        $params = request()->all();
+        
+        $userinfo = userinfo();
+        $user_id = $userinfo->user_id;
+        $units = $this->roleService->getUnitsByUserId($user_id);
+
+        return view('pages.report', [
+            'units' => $units,
+        ]);
+    }
 }

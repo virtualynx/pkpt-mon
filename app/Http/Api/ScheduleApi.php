@@ -40,11 +40,17 @@ class ScheduleApi extends Controller
             $planned_from = $row->planned_from->format('d-m-Y');
             $planned_to = $row->planned_to->format('d-m-Y');
 
+            $scoring = 0;
             $realization = '<span class="text-danger">Belum realisasi</span>';
             if(!empty($row->realized_from) && !empty($row->realized_to)){
                 $realized_from = $row->realized_from->format('d-m-Y');
                 $realized_to = $row->realized_to->format('d-m-Y');
                 $realization = format_date_view($realized_from)."</br> s.d </br>".format_date_view($realized_to);
+                
+                $scoring = $row->isRealizedInSameMonthAsPlanned()? 1: 0.5;
+                if($scoring == 0.5){
+                    $realization .= "</br>"."(Rencana ".format_date_view($planned_from).")";
+                }
             }
 
             $data[] = [
@@ -131,5 +137,61 @@ class ScheduleApi extends Controller
         $sch->delete();
 
         return response()->json(new ApiResponse());
+    }
+    
+    public function report(){
+        $params = request()->all();
+
+        $query = Schedule::query()
+            ->whereYear('planned_from', $params['year']);
+
+        if($params['unit_id'] != '-'){
+            $query->where('unit_id', $params['unit_id']);
+        }
+
+        if($params['periode'] == 'semester-1'){
+            $query
+                ->whereMonth('planned_from', '>=', 1)
+                ->whereMonth('planned_from', '<=', 6);
+        }else if($params['periode'] == 'semester-2'){
+            $query
+                ->whereMonth('planned_from', '>=', 7)
+                ->whereMonth('planned_from', '<=', 12);
+        }else{
+            $query->whereMonth('planned_from', intval($params['periode']));
+        }
+
+        $scheds = $query
+            ->orderBy('planned_from')
+            ->get();
+
+        $datas = [];
+        foreach($scheds as $row){
+            $planned_from = $row->planned_from->format('d-m-Y');
+            $planned_to = $row->planned_to->format('d-m-Y');
+
+            $scoring = 0;
+            $realization = '<span class="text-danger">Belum realisasi</span>';
+            if(!empty($row->realized_from) && !empty($row->realized_to)){
+                $realized_from = $row->realized_from->format('d-m-Y');
+                $realized_to = $row->realized_to->format('d-m-Y');
+                $realization = format_date_view($realized_from)."</br> s.d </br>".format_date_view($realized_to);
+
+                $scoring = $row->isRealizedInSameMonthAsPlanned()? 1: 0.5;
+                if($scoring == 0.5){
+                    $realization .= "</br>"."(Rencana ".format_date_view($planned_from).")";
+                }
+            }
+
+            $datas []= [
+                'name' => $row->name,
+                'is_pkpt' => $row->is_pkpt,
+                'planning' => format_date_view($planned_from)."</br> s.d </br>".format_date_view($planned_to),
+                'realization' => $realization,
+                'scoring' => $scoring
+            ];
+        }
+
+        return response()->json(new ApiResponse($datas));
     }
 }

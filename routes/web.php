@@ -22,6 +22,7 @@ Route::middleware(['sso_login'])->group(function () {
 
     Route::prefix('sched')->group(function () {
         Route::get('/', [ScheduleController::class, 'index']);
+        Route::get('/report', [ScheduleController::class, 'report']);
         
         // Route::get('/verification', [PermitController::class, 'page_verification']);
         // Route::get('/approval', [PermitController::class, 'page_approval']);

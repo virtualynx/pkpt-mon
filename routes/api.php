@@ -21,6 +21,8 @@ Route::prefix('sched')->group(function () {
     
     Route::post('/delete', [ScheduleApi::class, 'delete']);
 
+    Route::get('/report', [ScheduleApi::class, 'report']);
+
     // Route::post('/reqdoc_update', [PermitApi::class, 'reqdoc_update']);
     // Route::post('/request_update', [PermitApi::class, 'request_update']);
 });

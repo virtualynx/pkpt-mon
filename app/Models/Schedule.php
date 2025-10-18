@@ -22,4 +22,13 @@ class Schedule extends Model
         'realized_from' => 'date',
         'realized_to' => 'date',
     ];
+
+    public function isRealizedInSameMonthAsPlanned(): bool
+    {
+        if (!$this->realized_from || !$this->planned_from) {
+            return false;
+        }
+        
+        return $this->realized_from->format('Y-m') === $this->planned_from->format('Y-m');
+    }
 }

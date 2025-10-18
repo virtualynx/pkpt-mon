@@ -60,7 +60,7 @@
                 </li>
 
                 <li class="nav-item">
-                    <a href="{{ url('/docs/upload') }}" class="nav-link">
+                    <a href="{{ url('/sched/report') }}" class="nav-link">
                         <i class="nav-icon bi bi-person-walking"></i>
                         <p>Laporan</p>
                     </a>

@@ -11,7 +11,8 @@
             </strong> --}}
             <strong>
                 Copyright &copy; 2025&nbsp;
-                <a href="https://www.linkedin.com/in/eryandi-angga-pratama-177159171" class="text-decoration-none">eryandia</a>.
+                {{-- <a href="https://www.linkedin.com/in/eryandi-angga-pratama-177159171" class="text-decoration-none">eryandia</a>. --}}
+                <span>Andi Rukmana</span>
             </strong>
             All rights reserved.
             <!--end::Copyright-->
