@@ -27,7 +27,7 @@ class SsoController extends Controller
         $server_url_local = config('app.sso.server_url_local');
 
         $ssoClient = new VAuthSsoClient($server_url, $client_id, $client_secret, $server_url_local);
-        $ssoClient->LoginPage();
+        $ssoClient->LoginPage(['logo' => urlencode('https://www.kemnaker.go.id/assets/images/logo-color.png')]);
     }
 
     public function callback(){
