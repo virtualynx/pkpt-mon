@@ -148,26 +148,31 @@
         </li> --}}
         <!--end::Fullscreen Toggle-->
         <!--begin::User Menu Dropdown-->
+        @php
+            $userinfo = userinfo();
+            $profilepic = !empty($userinfo->profilepic_url)? $userinfo->profilepic_url: '../../../dist/assets/img/user2-160x160.jpg';
+            $username = !empty($userinfo->username)? $userinfo->username: $userinfo->email;
+        @endphp
         <li class="nav-item dropdown user-menu">
             <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">
                 <img
-                src="../../../dist/assets/img/user2-160x160.jpg"
+                src="{{ $profilepic }}"
                 class="user-image rounded-circle shadow"
                 alt="User Image"
                 />
-                <span class="d-none d-md-inline">Andi Rukmana</span>
+                <span class="d-none d-md-inline">{{ $username }}</span>
             </a>
             <ul class="dropdown-menu dropdown-menu-lg dropdown-menu-end">
                 <!--begin::User Image-->
                 <li class="user-header text-bg-primary">
                 <img
-                    src="../../../dist/assets/img/user2-160x160.jpg"
+                    src="{{ $profilepic }}"
                     class="rounded-circle shadow"
                     alt="User Image"
                 />
                 <p>
-                    Andi Rukmana
-                    <small>Member since Nov. 2023</small>
+                    {{ $username }}
+                    {{-- <small>Member since Nov. 2023</small> --}}
                 </p>
                 </li>
                 <!--end::User Image-->
@@ -175,17 +180,17 @@
                 <li class="user-body">
                 <!--begin::Row-->
                 <div class="row">
-                    <div class="col-4 text-center"><a href="#">Followers</a></div>
+                    {{-- <div class="col-4 text-center"><a href="#">Followers</a></div>
                     <div class="col-4 text-center"><a href="#">Sales</a></div>
-                    <div class="col-4 text-center"><a href="#">Friends</a></div>
+                    <div class="col-4 text-center"><a href="#">Friends</a></div> --}}
                 </div>
                 <!--end::Row-->
                 </li>
                 <!--end::Menu Body-->
                 <!--begin::Menu Footer-->
                 <li class="user-footer">
-                <a href="#" class="btn btn-default btn-flat">Profile</a>
-                <a href="#" class="btn btn-default btn-flat float-end">Sign out</a>
+                <a href="#" class="btn btn-default btn-flat">Profiles</a>
+                <a href="{{ url('/sso/logout') }}"  class="btn btn-default btn-flat float-end">Sign out</a>
                 </li>
                 <!--end::Menu Footer-->
             </ul>
