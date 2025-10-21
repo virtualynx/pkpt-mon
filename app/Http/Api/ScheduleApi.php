@@ -91,8 +91,8 @@ class ScheduleApi extends Controller
         // ]);
 
         // Konversi format tanggal jika diperlukan
-        $planned_from = Carbon::createFromFormat('m/d/Y', $params['planned_from'])->format('Y-m-d');
-        $planned_to = Carbon::createFromFormat('m/d/Y', $params['planned_to'])->format('Y-m-d');
+        $planned_from = Carbon::createFromFormat('d-m-Y', $params['planned_from'])->format('Y-m-d');
+        $planned_to = Carbon::createFromFormat('d-m-Y', $params['planned_to'])->format('Y-m-d');
 
         $schedule = null;
         if(empty($params['edit_id'])){

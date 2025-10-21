@@ -203,6 +203,17 @@
                         $('#jadwal_mulai').datepicker('setDate', new Date(response.data.planned_from));
                         $('#jadwal_selesai').datepicker('setDate', new Date(response.data.planned_to));
                         $('#is_pkpt').prop('checked', response.data.is_pkpt);
+
+                        if(response.data.realized_from) {
+                            $('#realize_mulai').datepicker('setDate', new Date(response.data.realized_from));
+                        }else{
+                            $('#realize_mulai').val('');
+                        }
+                        if(response.data.realized_to) {
+                            $('#realize_selesai').datepicker('setDate', new Date(response.data.realized_to));
+                        }else{
+                            $('#realize_selesai').val('');
+                        }
                         
                         $('.modal-title').text('Edit PKPT');
                         $('[name="edit_id"]').val(id);
@@ -250,9 +261,13 @@
                 }
             });
             
+            // $('.datepicker').datepicker({
+            //     dateFormat: 'dd/mm/yy'
+            // });
+            
             // Set default to current date
-            $('#jadwal_mulai').datepicker('setDate', new Date());
-            $('#jadwal_selesai').datepicker('setDate', new Date());
+            // $('#jadwal_mulai').datepicker('setDate', new Date());
+            // $('#jadwal_selesai').datepicker('setDate', new Date());
         });
 
         $('form').on('submit', function(e) {
