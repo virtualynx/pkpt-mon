@@ -149,8 +149,8 @@
         <!--end::Fullscreen Toggle-->
         <!--begin::User Menu Dropdown-->
         @php
-            $userinfo = userinfo();
-            $profilepic = !empty($userinfo->profilepic_url)? $userinfo->profilepic_url: '../../../dist/assets/img/user2-160x160.jpg';
+            $userinfo = session()->get('userlogin');
+            $profilepic = !empty($userinfo->avatar)? $userinfo->avatar: '../../../dist/assets/img/user2-160x160.jpg';
             $username = !empty($userinfo->username)? $userinfo->username: $userinfo->email;
         @endphp
         <li class="nav-item dropdown user-menu">
@@ -190,7 +190,7 @@
                 <!--begin::Menu Footer-->
                 <li class="user-footer">
                 <a href="#" class="btn btn-default btn-flat">Profiles</a>
-                <a href="{{ url('/sso/logout') }}"  class="btn btn-default btn-flat float-end">Sign out</a>
+                <a href="{{ url('/auth/logout') }}"  class="btn btn-default btn-flat float-end">Sign out</a>
                 </li>
                 <!--end::Menu Footer-->
             </ul>

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AuthGoogleController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SsoController;
@@ -15,9 +17,20 @@ Route::prefix('sso')->group(function () {
     Route::get('/logout', [SsoController::class, 'logout']);
 });
 
-Route::get('/', [HomeController::class, 'index']);
+Route::prefix('auth')->group(function () {
+    Route::get('/', [AuthController::class, 'loginPage']);
+    Route::post('/doLogin', [AuthController::class, 'doLogin']);
+    Route::get('/logout', [AuthController::class, 'logout']);
 
-Route::middleware(['sso_login'])->group(function () {
+    Route::prefix('google')->group(function () {
+        Route::get('/', [AuthGoogleController::class, 'redirect']);
+        Route::get('/callback', [AuthGoogleController::class, 'callback']);
+    });
+});
+
+// Route::middleware(['sso_login'])->group(function () {
+Route::middleware(['logged_in'])->group(function () {
+    Route::get('/', [HomeController::class, 'index']);
     Route::get('/dashboard', [HomeController::class, 'dashboard']);
 
     Route::prefix('sched')->group(function () {

@@ -84,12 +84,10 @@
 
         <!--begin::App Wrapper-->
         <div class="app-wrapper">
-            <!--begin::Header-->
-            @include('partials.header')
-            <!--end::Header-->
-            <!--begin::Sidebar-->
-            @include('partials.sidebar')
-            <!--end::Sidebar-->
+            @if (!empty(session('userlogin')))
+                @include('partials.header')
+                @include('partials.sidebar')
+            @endif
             <!--begin::App Main-->
             <main class="app-main">
                 <!--begin::App Content Header-->
@@ -126,7 +124,9 @@
             @include('partials.footer')
             <!--end::Footer-->
 
-            @include('partials.back-button')
+            @if (!empty(session('userlogin')))
+                @include('partials.back-button')
+            @endif
         </div>
         <!--end::App Wrapper-->
 

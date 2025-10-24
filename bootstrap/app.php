@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'sso_login' => \App\Http\Middleware\SsoLoginMiddleware::class,
+            'logged_in' => \App\Http\Middleware\LoggedInMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
