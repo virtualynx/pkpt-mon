@@ -16,7 +16,7 @@ class ScheduleController extends Controller
     }
 
     public function index(){
-        $userinfo = userinfo();
+        $userinfo = session()->get('userlogin');
 
         $user_id = $userinfo->user_id;
 
@@ -31,7 +31,7 @@ class ScheduleController extends Controller
     public function report(){
         $params = request()->all();
         
-        $userinfo = userinfo();
+        $userinfo = session()->get('userlogin');
         $user_id = $userinfo->user_id;
         $units = $this->roleService->getUnitsByUserId($user_id);
 

@@ -32,8 +32,6 @@ class ScheduleApi extends Controller
 
         $totalRecords = $filteredRecords = count($rs);
 
-        // $user = userinfo();
-
         $data = [];
         $index = 1;
         foreach ($rs as $row) {
@@ -170,25 +168,12 @@ class ScheduleApi extends Controller
             $planned_from = $row->planned_from->format('d-m-Y');
             $planned_to = $row->planned_to->format('d-m-Y');
 
-            $scoring = 0;
-            $realization = '<span class="text-danger">Belum realisasi</span>';
-            if(!empty($row->realized_from) && !empty($row->realized_to)){
-                $realized_from = $row->realized_from->format('d-m-Y');
-                $realized_to = $row->realized_to->format('d-m-Y');
-                $realization = format_date_view($realized_from)."</br> s.d </br>".format_date_view($realized_to);
-
-                $scoring = $row->isRealizedInSameMonthAsPlanned()? 1: 0.5;
-                if($scoring == 0.5){
-                    $realization .= "</br>"."(Rencana ".format_date_view($planned_from).")";
-                }
-            }
-
             $datas []= [
                 'name' => $row->name,
                 'is_pkpt' => $row->is_pkpt,
                 'planning' => format_date_view($planned_from)."</br> s.d </br>".format_date_view($planned_to),
-                'realization' => $realization,
-                'scoring' => $scoring
+                'realization' => $row->getRealizationStatusText(),
+                'scoring' => $row->getScoring()
             ];
         }
 

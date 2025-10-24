@@ -31,4 +31,32 @@ class Schedule extends Model
         
         return $this->realized_from->format('Y-m') === $this->planned_from->format('Y-m');
     }
+
+    public function getScoring(){
+        $scoring = 0;
+
+        if(!empty($this->realized_from) && !empty($this->realized_to)){
+            $scoring = $this->isRealizedInSameMonthAsPlanned()? 1: 0.5;
+        }
+
+        return $scoring;
+    }
+
+    public function getRealizationStatusText(){
+        $planned_from = $this->planned_from->format('d-m-Y');
+
+        $realization = '<span class="text-danger">Belum realisasi</span>';
+        if(!empty($this->realized_from) && !empty($this->realized_to)){
+            $realized_from = $this->realized_from->format('d-m-Y');
+            $realized_to = $this->realized_to->format('d-m-Y');
+            $realization = format_date_view($realized_from)."</br> s.d </br>".format_date_view($realized_to);
+
+            $scoring = $this->getScoring();
+            if($scoring == 0.5){
+                $realization .= "</br>"."(Rencana ".format_date_view($planned_from).")";
+            }
+        }
+
+        return $realization;
+    }
 }

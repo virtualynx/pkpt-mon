@@ -2,9 +2,6 @@
 
 namespace App\Traits;
 
-use App\Services\UserService;
-use Illuminate\Support\Facades\Auth;
-
 trait Auditable
 {
     /**
@@ -13,7 +10,7 @@ trait Auditable
     protected static function bootAuditable(): void
     {
         static::creating(function ($model) {
-            $userinfo = userinfo();
+            $userinfo = session()->get('userlogin');
             if(!empty($userinfo)){
                 $model->created_by = $userinfo->user_id;
             }
@@ -22,7 +19,7 @@ trait Auditable
         });
 
         static::updating(function ($model) {
-            $userinfo = userinfo();
+            $userinfo = session()->get('userlogin');
             if(!empty($userinfo)){
                 $model->updated_by = $userinfo->user_id;
             }
