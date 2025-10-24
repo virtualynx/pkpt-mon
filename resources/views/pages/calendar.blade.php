@@ -109,6 +109,7 @@
                             <div>
                                 <h6 class="mb-1">${event.title}</h6>
                                 <p class="mb-1 text-muted small">${event.description || 'No description'}</p>
+                                ${event.additional_info ? `<div class="mb-2">${event.additional_info}</div>` : ''}
                                 <span class="badge ${event.is_pkpt ? 'bg-primary' : 'bg-secondary'}">
                                     ${event.is_pkpt ? 'PKPT' : 'Non-PKPT'}
                                 </span>

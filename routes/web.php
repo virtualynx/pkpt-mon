@@ -30,7 +30,7 @@ Route::prefix('auth')->group(function () {
 
 // Route::middleware(['sso_login'])->group(function () {
 Route::middleware(['logged_in'])->group(function () {
-    Route::get('/', [HomeController::class, 'index']);
+    Route::get('/', [ScheduleController::class, 'calendar']);
     Route::get('/dashboard', [HomeController::class, 'dashboard']);
 
     Route::prefix('sched')->group(function () {

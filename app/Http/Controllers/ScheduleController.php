@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Schedule;
 use App\Services\RoleService;
+use Carbon\Carbon;
 use Illuminate\Routing\Controller;
 
 class ScheduleController extends Controller
@@ -26,6 +28,61 @@ class ScheduleController extends Controller
             'units' => $units,
         ]);
         // return redirect('docs');
+    }
+
+    public function calendar(){
+        $schedules = Schedule::query()
+            ->where('is_disabled', false)
+            ->whereNotNull('planned_from')
+            ->whereNotNull('planned_to')
+            ->get([
+                'sch_id', 
+                'name', 
+                'description', 
+                'planned_from', 
+                'planned_to', 
+                'realized_from', 
+                'realized_to', 
+                'is_pkpt'
+            ]);
+
+        $schedules = $schedules->map(function($sch) {
+            $start = $sch->planned_from->format('Y-m-d');
+            $end = $sch->planned_to->addDay()->format('Y-m-d');
+            $additionalInfo = "<span class='text-danger'>(Belum realisasi)</span>";
+
+            if(!empty($sch->realized_from) && !empty($sch->realized_to)){
+                $start = $sch->realized_from->format('Y-m-d');
+                $end = $sch->realized_to->addDay()->format('Y-m-d');
+
+                if($sch->getScoring() == 0.5){
+                    Carbon::setLocale('id');
+                    $additionalInfo = "<span class='text-warning'>(Rencana ".$sch->planned_from->translatedFormat('d F Y').")</span>";
+                }else{
+                    if(
+                        $sch->realized_from->between($sch->planned_from, $sch->planned_to) 
+                        && $sch->realized_to->between($sch->planned_from, $sch->planned_to)
+                    ){
+                        $additionalInfo = "<span class='text-success'>(Realisasi sesuai)</span>";
+                    }else{
+                        $additionalInfo = "<span class='text-warning'>(Realisasi masih dalam bulan yang sama)</span>";
+                    }
+                }
+            }
+
+            return [
+                'title' => $sch->name,
+                'start' => $start,
+                'end' => $end,
+                'is_pkpt' => $sch->is_pkpt,
+                'color' => $sch->is_pkpt ? '#0d6efd' : '#6c757d',
+                'description' => $sch->description,
+                'additional_info' => $additionalInfo
+            ];
+        });
+
+        // return view('pages.calendar', ['schedules' => $schedules]);
+        return view('pages.calendar', compact('schedules'));
     }
 
     public function report(){

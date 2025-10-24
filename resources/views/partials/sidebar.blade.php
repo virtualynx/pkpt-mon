@@ -43,12 +43,12 @@
                     </a>              
                 </li>
                 
-                <li class="nav-item">
+                {{-- <li class="nav-item">
                     <a href="{{ url('/dashboard') }}" class="nav-link">
                         <i class="nav-icon bi bi-speedometer"></i>
                         <p>Dashboard</p>
                     </a>              
-                </li>
+                </li> --}}
 
                 <li class="nav-header">PKPT</li>
 
