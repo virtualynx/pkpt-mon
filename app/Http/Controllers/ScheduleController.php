@@ -49,7 +49,7 @@ class ScheduleController extends Controller
         $schedules = $schedules->map(function($sch) {
             $start = $sch->planned_from->format('Y-m-d');
             $end = $sch->planned_to->addDay()->format('Y-m-d');
-            $additionalInfo = "<span class='text-danger'>(Belum realisasi)</span>";
+            $additionalInfo = "<span class='text-danger fs-6'>(Belum realisasi)</span>";
 
             if(!empty($sch->realized_from) && !empty($sch->realized_to)){
                 $start = $sch->realized_from->format('Y-m-d');
@@ -57,15 +57,15 @@ class ScheduleController extends Controller
 
                 if($sch->getScoring() == 0.5){
                     Carbon::setLocale('id');
-                    $additionalInfo = "<span class='text-warning'>(Rencana ".$sch->planned_from->translatedFormat('d F Y').")</span>";
+                    $additionalInfo = "<span class='badge bg-danger text-white fw-bold fs-7'>(Rencana ".$sch->planned_from->translatedFormat('d F Y').")</span>";
                 }else{
                     if(
                         $sch->realized_from->between($sch->planned_from, $sch->planned_to) 
                         && $sch->realized_to->between($sch->planned_from, $sch->planned_to)
                     ){
-                        $additionalInfo = "<span class='text-success'>(Realisasi sesuai)</span>";
+                        $additionalInfo = "<span class='badge bg-success text-white fw-bold fs-7'>(Realisasi sesuai)</span>";
                     }else{
-                        $additionalInfo = "<span class='text-warning'>(Realisasi masih dalam bulan yang sama)</span>";
+                        $additionalInfo = "<span class='badge bg-warning text-dark fw-bold fs-7'>(Realisasi masih dalam bulan yang sama)</span>";
                     }
                 }
             }
