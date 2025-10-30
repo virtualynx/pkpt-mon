@@ -17,12 +17,15 @@ class LoggedInMiddleware
     {
         $userlogin = session('userlogin');
 
-        $test_admin = $userlogin->has_role('ADMIN');
-        $test_admin2 = $userlogin->has_role('AAA');
-
         if(empty($userlogin)){
+            
             // return redirect()->to(url('/auth'));
             return redirect('/auth');
+        }else{
+            $test_admin = $userlogin->has_role('ADMIN');
+            $test_admin2 = $userlogin->has_role('AAA');
+
+            $a=1;
         }
 
         return $next($request);

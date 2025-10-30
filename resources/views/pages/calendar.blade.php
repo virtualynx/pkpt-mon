@@ -16,7 +16,7 @@
                     <div class="d-flex justify-content-between">
                         <h3 class="card-title">Kalender PKPT</h3>
                         <a
-                            href="javascript:void(0);"
+                            href="{{ url('/sched/report') }}"
                             class="link-primary link-offset-2 link-underline-opacity-25 link-underline-opacity-100-hover"
                         >Lihat Rekap</a>
                     </div>
