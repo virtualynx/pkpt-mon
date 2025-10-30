@@ -23,14 +23,26 @@ class ScheduleApi extends Controller
     public function dt_list(){
         $params = request()->all();
 
-        // $rs = $permitService->listUnverifiedRequest();
-        $rs = Schedule::query()
-            ->where('is_disabled', 0)
-            // ->where('status', TrxRequest::STATUS_PROCESS)
-            ->orderBy('created_at', 'asc')
-            ->get();
+        $query = Schedule::query()
+            ->where('is_disabled', 0);
 
-        $totalRecords = $filteredRecords = count($rs);
+        $totalRecords = $query->count();
+
+        //search filter here
+
+        $filteredRecords = $query->count();
+
+        $query
+            ->skip($params['start'])
+            ->take($params['length']);
+
+        if(count($params['order']) > 0){
+            elo_order_dt($query, $params['columns'], $params['order']);
+        }else{
+            $query->orderBy('created_at', 'desc');
+        }
+
+        $rs = $query->get();
 
         $data = [];
         $index = 1;

@@ -33,3 +33,20 @@ if (!function_exists('format_date_view')) {
         return $dateString;
     }
 }
+
+if (!function_exists('elo_order_dt')) {
+    function elo_order_dt(&$query, $columns, $order)
+    {
+        $elo_columns = $query->getConnection()->getSchemaBuilder()->getColumnListing($query->getModel()->getTable());
+
+        foreach($order as $row_order){
+            $col_idx = intval($row_order['column']);
+            $dir = $row_order['dir'];
+            $colname = $columns[$col_idx]['name'];
+            
+            if(!in_array($colname, $elo_columns))continue;
+
+            $query->orderBy($colname, $dir);
+        }
+    }
+}
