@@ -39,14 +39,44 @@ if (!function_exists('elo_order_dt')) {
     {
         $elo_columns = $query->getConnection()->getSchemaBuilder()->getColumnListing($query->getModel()->getTable());
 
-        foreach($order as $row_order){
-            $col_idx = intval($row_order['column']);
+        // foreach($order as $row_order){
+        //     $col_idx = intval($row_order['column']);
+        //     $dir = $row_order['dir'];
+        //     $colname = $columns[$col_idx]['name'];
+            
+        //     if(!in_array($colname, $elo_columns))continue;
+
+        //     $query->orderBy($colname, $dir);
+        // }
+
+        $dt_order_columns = dt_get_order_columns($columns, $order);
+        foreach($dt_order_columns as $row_order){
+            $colname = $row_order['column'];
             $dir = $row_order['dir'];
-            $colname = $columns[$col_idx]['name'];
             
             if(!in_array($colname, $elo_columns))continue;
 
             $query->orderBy($colname, $dir);
         }
+    }
+}
+
+if (!function_exists('dt_get_order_columns')) {
+    function dt_get_order_columns($columns, $order)
+    {
+        $results = [];
+
+        foreach($order as $row_order){
+            $col_idx = intval($row_order['column']);
+            $dir = $row_order['dir'];
+            $colname = $columns[$col_idx]['name'];
+
+            $results []= [
+                'column' => $colname,
+                'dir' => $dir
+            ];
+        }
+
+        return $results;
     }
 }
