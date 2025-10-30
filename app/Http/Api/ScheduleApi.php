@@ -36,10 +36,27 @@ class ScheduleApi extends Controller
             ->skip($params['start'])
             ->take($params['length']);
 
-        if(count($params['order']) > 0){
+        $date_order = null;
+        $dt_order_columns = dt_get_order_columns($params['columns'], $params['order']);
+        foreach($dt_order_columns as $row){
+            if($row['column'] == 'planning' || $row['column'] == 'realization'){
+                $date_order = $row;
+                break;
+            }
+        }
+
+        if(!empty($date_order)){
+            $date_column = null;
+            if($date_order['column'] == 'planning'){
+                $date_column = 'planned_from';
+            }else{
+                $date_column = 'realized_from';
+            }
+            $query->orderBy($date_column, $date_order['dir']);
+        }else if(count($dt_order_columns) > 0 && $dt_order_columns[0]['column'] != 'DT_RowIndex'){
             elo_order_dt($query, $params['columns'], $params['order']);
         }else{
-            $query->orderBy('created_at', 'desc');
+            $query->orderBy('planned_from', 'asc');
         }
 
         $rs = $query->get();
