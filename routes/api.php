@@ -2,6 +2,7 @@
 
 use App\Http\Api\MasterApi;
 use App\Http\Api\ScheduleApi;
+use App\Http\Api\UserApi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -25,4 +26,10 @@ Route::prefix('sched')->group(function () {
 
     // Route::post('/reqdoc_update', [PermitApi::class, 'reqdoc_update']);
     // Route::post('/request_update', [PermitApi::class, 'request_update']);
+});
+
+Route::prefix('user')->group(function () {
+    Route::get('/dt_list', [UserApi::class, 'dt_list']);
+    Route::get('/list', [UserApi::class, 'dt_list']);
+    Route::post('/roles_save', [UserApi::class, 'roles_save']);
 });

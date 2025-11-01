@@ -69,7 +69,7 @@
                 <li class="nav-header">Admin</li>
 
                 <li class="nav-item">
-                    <a href="{{ url('/docs') }}" class="nav-link">
+                    <a href="{{ url('/admin/user') }}" class="nav-link">
                         <i class="nav-icon bi bi-person-lines-fill"></i>
                         <p>Manajemen User</p>
                     </a>              
