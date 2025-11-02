@@ -151,7 +151,19 @@
                     type: 'GET',
                     data: function(d) {
                         d._token = "{{ csrf_token() }}";
+                    },
+                    beforeSend: function() {
+                        Loading.show('Memuat data...');
+                    },
+                    complete: function() {
+                        Loading.hide();
+                    },
+                    error: function(xhr, error, thrown) {
+                        Loading.hide();
+                        console.error('DataTable AJAX error:', error);
                     }
+                },
+                drawCallback: function(settings) {
                 },
                 columns: [
                     { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
@@ -185,8 +197,6 @@
                         }
                     }
                 ],
-                drawCallback: function(settings) {
-                },
             });
 
             $('#table_pkpt').on('click', '.edit-btn', function() {
