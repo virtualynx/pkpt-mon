@@ -62,10 +62,10 @@ class ScheduleApi extends Controller
         $rs = $query->get();
 
         $data = [];
-        $index = $params['start'] + 1; // This is the key fix
+        $index = $params['start'] + 1;
         foreach ($rs as $row) {
-            $planned_from = $row->planned_from->format('d-m-Y');
-            $planned_to = $row->planned_to->format('d-m-Y');
+            $planned_from = !empty($row->planned_from)? $row->planned_from->format('d-m-Y'): '';
+            $planned_to = !empty($row->planned_to)? $row->planned_to->format('d-m-Y'): '';
 
             $scoring = 0;
             $realization = '<span class="text-danger">Belum realisasi</span>';

@@ -39,7 +39,7 @@
                 <li class="nav-item">
                     <a href="{{ url('/') }}" class="nav-link">
                         <i class="nav-icon bi bi-house"></i>
-                        <p>Beranda</p>
+                        <p>Kalender Kegiatan</p>
                     </a>              
                 </li>
                 
