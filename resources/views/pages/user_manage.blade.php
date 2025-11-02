@@ -106,6 +106,16 @@
                     type: 'GET',
                     data: function(d) {
                         d._token = "{{ csrf_token() }}";
+                    },
+                    beforeSend: function() {
+                        Loading.show('Memuat data...');
+                    },
+                    complete: function() {
+                        Loading.hide();
+                    },
+                    error: function(xhr, error, thrown) {
+                        Loading.hide();
+                        console.error('DataTable AJAX error:', error);
                     }
                 },
                 drawCallback: function(settings) {
@@ -303,6 +313,12 @@
                         } else {
                             Modal.showError(response.message || 'Error saving roles');
                         }
+                    },
+                    beforeSend: function() {
+                        Loading.show('Menyimpan data...');
+                    },
+                    complete: function() {
+                        Loading.hide();
                     },
                     error: function(xhr) {
                         Modal.showError('Error: ' + (xhr.responseJSON?.message || xhr.statusText));
