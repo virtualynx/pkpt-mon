@@ -1,3 +1,13 @@
+@push('styles')
+    <style>
+        .loading-no-scroll {
+            overflow: hidden !important;
+            position: fixed;
+            width: 100%;
+        }
+    </style>
+@endpush
+
 <script>
     window.Utils = {
         ajaxErrorHandler: function(xhr, status, error) {
@@ -82,13 +92,29 @@
                 overlay.find('p').text(message);
             }
             overlay.removeClass('d-none');
-            // Disable body scrolling
-            $('body').css('overflow', 'hidden');
+            
+            // Store the current scroll position
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+            $('body').data('previous-scroll-position', scrollTop);
+            
+            // Only disable scrolling if no modal is open
+            if (!$('.modal.show').length) {
+                $('body').addClass('loading-no-scroll');
+            }
         },
         hide: function() {
             $('#globalLoadingOverlay').addClass('d-none');
-            // Re-enable body scrolling
-            $('body').css('overflow', 'auto');
+            
+            // Only re-enable scrolling if no modal is open
+            if (!$('.modal.show').length) {
+                $('body').removeClass('loading-no-scroll');
+                
+                // Restore scroll position
+                const previousScroll = $('body').data('previous-scroll-position');
+                if (previousScroll) {
+                    window.scrollTo(0, previousScroll);
+                }
+            }
         },
         componentLoading: function(jquery_element, loading_text = 'Loading ...'){
             jquery_element.html(`
