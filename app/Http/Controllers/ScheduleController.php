@@ -49,23 +49,28 @@ class ScheduleController extends Controller
         $schedules = $schedules->map(function($sch) {
             $start = $sch->planned_from->format('Y-m-d');
             $end = $sch->planned_to->addDay()->format('Y-m-d');
+            $status = "belum_realisasi";
             $additionalInfo = "<span class='text-danger fs-6'>(Belum realisasi)</span>";
 
             if(!empty($sch->realized_from) && !empty($sch->realized_to)){
                 $start = $sch->realized_from->format('Y-m-d');
                 $end = $sch->realized_to->addDay()->format('Y-m-d');
+                $status = "sudah_realisasi";
 
                 if($sch->getScoring() == 0.5){
                     Carbon::setLocale('id');
                     $additionalInfo = "<span class='badge bg-danger text-white fw-bold fs-7'>(Rencana ".$sch->planned_from->translatedFormat('d F Y').")</span>";
+                    $status = "perlu_perhatian";
                 }else{
                     if(
                         $sch->realized_from->between($sch->planned_from, $sch->planned_to) 
                         && $sch->realized_to->between($sch->planned_from, $sch->planned_to)
                     ){
                         $additionalInfo = "<span class='badge bg-success text-white fw-bold fs-7'>(Realisasi sesuai)</span>";
+                        $status = "sesuai";
                     }else{
                         $additionalInfo = "<span class='badge bg-warning text-dark fw-bold fs-7'>(Realisasi masih dalam bulan yang sama)</span>";
+                        $status = "perhatian";
                     }
                 }
             }
@@ -77,7 +82,8 @@ class ScheduleController extends Controller
                 'is_pkpt' => $sch->is_pkpt,
                 'color' => $sch->is_pkpt ? '#0d6efd' : '#6c757d',
                 'description' => $sch->description,
-                'additional_info' => $additionalInfo
+                'additional_info' => $additionalInfo,
+                'status' => $status
             ];
         });
 

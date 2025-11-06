@@ -7,6 +7,15 @@
         .fc-event:hover {
             cursor: pointer !important;
         }
+
+        .fc-event-belum-realisasi {
+            border-left: 4px solid #dc3545 !important;
+        }
+
+        .event-item-belum-realisasi {
+            border-left: 4px solid #dc3545 !important;
+            background-color: #fff5f5;
+        }
     </style>
 
     <div class="row">
@@ -79,6 +88,24 @@
             const calendar = new FullCalendar.Calendar(calendarEl, {
                 initialView: 'dayGridMonth',
                 events: events,
+                eventContent: function(arg) {
+                    const event = arg.event;
+                    const status = event.extendedProps.status;
+                    
+                    let arrayOfDomNodes = [];
+                    
+                    if (status === 'belum_realisasi') {
+                        const warningIcon = document.createElement('i');
+                        warningIcon.className = 'bi bi-exclamation-triangle-fill event-warning-icon text-danger';
+                        warningIcon.title = 'Belum Realisasi';
+
+                        arrayOfDomNodes.push(warningIcon);
+                    }
+                    
+                    arrayOfDomNodes.push(document.createTextNode(' ' + event.title));
+                    
+                    return { domNodes: arrayOfDomNodes };
+                },
                 eventClick: function(info) {
                     // alert('Event: ' + info.event.title);
                     const event = info.event;
@@ -138,7 +165,7 @@
                     eventsContainer.innerHTML = '<p class="text-muted">No events in this period</p>';
                     return;
                 }
-                
+
                 events.forEach(event => {
                     // Adjust end date for display (subtract 1 day)
                     const displayEnd = event.end ? 
@@ -147,6 +174,7 @@
 
                     const eventElement = document.createElement('div');
                     eventElement.className = `event-item mb-3 p-3 border rounded ${event.is_pkpt ? 'border-primary' : 'border-secondary'}`;
+                    
                     // eventElement.innerHTML = `
                     //     <div class="d-flex justify-content-between align-items-start">
                     //         <div>
@@ -185,9 +213,14 @@
                     //     </div>
                     // `;
 
+
+                    // Add warning icon for "belum realisasi" status in the list
+                    const warningIcon = event.status === 'belum_realisasi' ? '<i class="bi bi-exclamation-triangle-fill text-danger me-2" title="Belum Realisasi"></i>' : '';
+                
                     eventElement.innerHTML = `
                         <div class="d-flex justify-content-between align-items-start">
                             <div class="flex-grow-1">
+                                ${warningIcon}
                                 <h6 class="mb-1">${event.title}</h6>
                                 <p class="mb-1 text-muted small">${event.description || 'No description'}</p>
                                 ${event.additional_info ? `
