@@ -185,15 +185,15 @@
                         content += `
                             <tr class="table-secondary fw-bold border-top">
                                 <td colspan="5" class="text-end">Total</td>
-                                <td>${totalPkptPlan}</td>
-                                <td>${totalNonPkptPlan}</td>
-                                <td>${totalPkptRealization}</td>
-                                <td>${totalNonPkptRealization}</td>
+                                <td>${ totalPkptPlan>0? totalPkptPlan: '-'}</td>
+                                <td>${ totalNonPkptPlan>0? totalNonPkptPlan: '-'}</td>
+                                <td>${ totalPkptPlan>0? totalPkptRealization: '-'}</td>
+                                <td>${ totalNonPkptPlan>0? totalNonPkptRealization: '-'}</td>
                             </tr>
                             <tr class="table-info fw-semibold border-top">
                                 <td colspan="7" class="text-end">Prosentase</td>
-                                <td>${totalPkptRealization / totalPkptPlan * 100}%</td>
-                                <td>${totalNonPkptRealization / totalNonPkptPlan * 100}%</td>
+                                <td>${ totalPkptPlan>0? (totalPkptRealization / totalPkptPlan * 100).toFixed(2)+'%': '-'}</td>
+                                <td>${ totalNonPkptPlan>0? (totalNonPkptRealization / totalNonPkptPlan * 100).toFixed(2)+'%': '-'}</td>
                             </tr>
                         `;
 

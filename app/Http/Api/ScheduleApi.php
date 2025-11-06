@@ -186,6 +186,7 @@ class ScheduleApi extends Controller
                 ->whereMonth('planned_from', '<=', 12);
         }else{
             $query->whereMonth('planned_from', intval($params['periode']));
+            $query->orWhereMonth('realized_from', intval($params['periode']));
         }
 
         $scheds = $query
@@ -196,13 +197,31 @@ class ScheduleApi extends Controller
         foreach($scheds as $row){
             $planned_from = $row->planned_from->format('d-m-Y');
             $planned_to = $row->planned_to->format('d-m-Y');
+            
+            $planned_month = $row->planned_from->month;
+            $realized_month = $row->realized_from ? $row->realized_from->month : null;
+            
+            $scoring = $row->getScoring();
+            $realization_text = $row->getRealizationStatusText();
 
-            $datas []= [
+            // for periode of specific month
+            if(!in_array($params['periode'], ['semester-1', 'semester-2'])){
+                $realization_text = $row->getRealizationStatusText();
+                if(!empty($realized_month) && $realized_month != $planned_month){
+                    if(intval($params['periode']) == $planned_month){
+                        $scoring = 0.0;
+                    }else{
+                        $realization_text = $row->getRealizationStatusText(true);
+                    }
+                }
+            }
+            
+            $datas[] = [
                 'name' => $row->name,
                 'is_pkpt' => $row->is_pkpt,
                 'planning' => format_date_view($planned_from)."</br> s.d </br>".format_date_view($planned_to),
-                'realization' => $row->getRealizationStatusText(),
-                'scoring' => $row->getScoring()
+                'realization' => $realization_text,
+                'scoring' => $scoring
             ];
         }
 

@@ -42,7 +42,7 @@ class Schedule extends Model
         return $scoring;
     }
 
-    public function getRealizationStatusText(){
+    public function getRealizationStatusText($showPlannedDateInWarning = false){
         $planned_from = $this->planned_from->format('d-m-Y');
 
         $realization = '<span class="text-danger">Belum realisasi</span>';
@@ -53,7 +53,13 @@ class Schedule extends Model
 
             $scoring = $this->getScoring();
             if($scoring == 0.5){
-                $realization .= "</br>"."(Rencana ".format_date_view($planned_from).")";
+                $realization .= "</br>"."<span class='text-danger'>(";
+                if($showPlannedDateInWarning){
+                    $realization .= "Rencana ".format_date_view($planned_from);
+                }else{
+                    $realization .= "Realisasi tidak sesuai jadwal";
+                }
+                $realization .= ")</span>";
             }
         }
 
