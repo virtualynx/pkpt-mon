@@ -144,11 +144,20 @@
 
                         let content = '';
                         data.forEach((row, i) => {
+                            if(row.name.includes('(Realisasi)')){
+                                console.log('Realisasi', row);
+                            }
+                            if(!row.is_realization){
+                                if(row.is_pkpt==1){
+                                    totalPkptPlan += 1;
+                                }else{
+                                    totalNonPkptPlan += 1;
+                                }
+                            }
+
                             if(row.is_pkpt==1){
-                                totalPkptPlan += 1;
                                 totalPkptRealization += row.scoring;
                             }else{
-                                totalNonPkptPlan += 1;
                                 totalNonPkptRealization += row.scoring;
                             }
 

@@ -172,7 +172,7 @@ class ScheduleApi extends Controller
         $query = Schedule::query()
             ->whereYear('planned_from', $params['year']);
 
-        if($params['unit_id'] != '-'){
+        if(!empty($params['unit_id']) && $params['unit_id'] != '-'){
             $query->where('unit_id', $params['unit_id']);
         }
 
@@ -206,11 +206,8 @@ class ScheduleApi extends Controller
 
             // for periode of specific month
             if(!in_array($params['periode'], ['semester-1', 'semester-2'])){
-                $realization_text = $row->getRealizationStatusText();
                 if(!empty($realized_month) && $realized_month != $planned_month){
-                    if(intval($params['periode']) == $planned_month){
-                        $scoring = 0.0;
-                    }else{
+                    if(intval($params['periode']) != $planned_month){
                         $realization_text = $row->getRealizationStatusText(true);
                     }
                 }
@@ -221,8 +218,20 @@ class ScheduleApi extends Controller
                 'is_pkpt' => $row->is_pkpt,
                 'planning' => format_date_view($planned_from)."</br> s.d </br>".format_date_view($planned_to),
                 'realization' => $realization_text,
-                'scoring' => $scoring
+                'scoring' => $scoring,
+                'is_realization' => false
             ];
+
+            if(in_array($params['periode'], ['semester-1', 'semester-2']) && $scoring == 0.5){
+                $datas[] = [
+                    'name' => $row->name." (Realisasi)",
+                    'is_pkpt' => $row->is_pkpt,
+                    'planning' => format_date_view($planned_from)."</br> s.d </br>".format_date_view($planned_to),
+                    'realization' => $realization_text,
+                    'scoring' => $scoring,
+                    'is_realization' => true
+                ];
+            }
         }
 
         return response()->json(new ApiResponse($datas));
