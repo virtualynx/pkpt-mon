@@ -56,6 +56,11 @@
         <div class="col-md-2">
             <button id="btnFilter" class="btn btn-primary w-100">Tampilkan</button>
         </div>
+        <div class="col-md-2">
+            <button id="btnDownload" class="btn btn-success w-100">
+                <i class="bi bi-download"></i> Excel
+            </button>
+        </div>
     </div>
 
     {{-- Table --}}
@@ -144,20 +149,11 @@
 
                         let content = '';
                         data.forEach((row, i) => {
-                            if(row.name.includes('(Realisasi)')){
-                                console.log('Realisasi', row);
-                            }
-                            if(!row.is_realization){
-                                if(row.is_pkpt==1){
-                                    totalPkptPlan += 1;
-                                }else{
-                                    totalNonPkptPlan += 1;
-                                }
-                            }
-
                             if(row.is_pkpt==1){
+                                totalPkptPlan += 1;
                                 totalPkptRealization += row.scoring;
                             }else{
+                                totalNonPkptPlan += 1;
                                 totalNonPkptRealization += row.scoring;
                             }
 
@@ -260,6 +256,23 @@
                 //     });
             }
 
+            const btnDownload = document.querySelector('#btnDownload');
+            btnDownload.addEventListener('click', function() {
+                downloadExcel(unitFilter.value, yearFilter.value, periodeSelect.value);
+            });
+
+            function downloadExcel(unit_id, year, periode) {
+                const url = "{{ url('api/sched/report-excel') }}" + 
+                            `?unit_id=${unit_id}&year=${year}&periode=${periode}`;
+                
+                // Create temporary link to trigger download
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `Laporan_Kepatuhan_PKPT_${year}_${periode}.xlsx`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
         });
     </script>
 @endpush

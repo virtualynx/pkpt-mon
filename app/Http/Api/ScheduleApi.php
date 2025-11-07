@@ -204,8 +204,12 @@ class ScheduleApi extends Controller
             $scoring = $row->getScoring();
             $realization_text = $row->getRealizationStatusText();
 
-            // for periode of specific month
-            if(!in_array($params['periode'], ['semester-1', 'semester-2'])){
+            // for periode of semesters
+            if(in_array($params['periode'], ['semester-1', 'semester-2'])){
+                if($scoring == 0.5){
+                    $scoring = 1;
+                }
+            }else{ // for periode of specific month
                 if(!empty($realized_month) && $realized_month != $planned_month){
                     if(intval($params['periode']) != $planned_month){
                         $realization_text = $row->getRealizationStatusText(true);
@@ -222,18 +226,167 @@ class ScheduleApi extends Controller
                 'is_realization' => false
             ];
 
-            if(in_array($params['periode'], ['semester-1', 'semester-2']) && $scoring == 0.5){
-                $datas[] = [
-                    'name' => $row->name." (Realisasi)",
-                    'is_pkpt' => $row->is_pkpt,
-                    'planning' => format_date_view($planned_from)."</br> s.d </br>".format_date_view($planned_to),
-                    'realization' => $realization_text,
-                    'scoring' => $scoring,
-                    'is_realization' => true
-                ];
-            }
+            // if(in_array($params['periode'], ['semester-1', 'semester-2']) && $scoring == 0.5){
+            //     $datas[] = [
+            //         'name' => $row->name." (Realisasi)",
+            //         'is_pkpt' => $row->is_pkpt,
+            //         'planning' => format_date_view($planned_from)."</br> s.d </br>".format_date_view($planned_to),
+            //         'realization' => $realization_text,
+            //         'scoring' => $scoring,
+            //         'is_realization' => true
+            //     ];
+            // }
         }
 
         return response()->json(new ApiResponse($datas));
+    }
+
+    public function reportExcel()
+    {
+        $params = request()->all();
+        
+        // Reuse the same data logic from report() method
+        $query = Schedule::query()
+            ->whereYear('planned_from', $params['year']);
+
+        if(!empty($params['unit_id']) && $params['unit_id'] != '-'){
+            $query->where('unit_id', $params['unit_id']);
+        }
+
+        if($params['periode'] == 'semester-1'){
+            $query
+                ->whereMonth('planned_from', '>=', 1)
+                ->whereMonth('planned_from', '<=', 6);
+        }else if($params['periode'] == 'semester-2'){
+            $query
+                ->whereMonth('planned_from', '>=', 7)
+                ->whereMonth('planned_from', '<=', 12);
+        }else{
+            $query->whereMonth('planned_from', intval($params['periode']));
+            $query->orWhereMonth('realized_from', intval($params['periode']));
+        }
+
+        $scheds = $query->orderBy('planned_from')->get();
+
+        // Generate Excel file
+        return $this->generateExcel($scheds, $params['year'], $params['periode']);
+    }
+
+    private function generateExcel($scheds, $year, $periode)
+    {
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        
+        // Set headers
+        $sheet->setCellValue('A1', 'REKAPITULASI KEPATUHAN PELAKSANAAN PKPT');
+        $sheet->setCellValue('A2', 'Tahun: ' . $year);
+        $sheet->setCellValue('A3', 'Periode: ' . $this->getPeriodeText($periode));
+        
+        // Table headers
+        $headers = ['NO', 'Kegiatan', 'PKPT / Non', 'Tanggal Perencanaan', 'Tanggal Realisasi', 'Perencanaan PKPT', 'Perencanaan Non PKPT', 'Realisasi PKPT', 'Realisasi Non PKPT'];
+        $sheet->fromArray($headers, null, 'A5');
+        
+        // Merge header cells for better layout
+        $sheet->mergeCells('A1:I1');
+        $sheet->mergeCells('A2:I2');
+        $sheet->mergeCells('A3:I3');
+        
+        // Style headers
+        $sheet->getStyle('A1:I1')->getFont()->setBold(true)->setSize(14);
+        $sheet->getStyle('A5:I5')->getFont()->setBold(true);
+        $sheet->getStyle('A1:I5')->getAlignment()->setHorizontal('center');
+        
+        // Add data rows
+        $row = 6;
+        $totalPkptPlan = 0;
+        $totalNonPkptPlan = 0;
+        $totalPkptRealization = 0;
+        $totalNonPkptRealization = 0;
+        
+        foreach($scheds as $index => $schedule) {
+            $plannedDate = $schedule->planned_from->format('d-m-Y') . " s.d " . $schedule->planned_to->format('d-m-Y');
+            $realizationDate = $schedule->getRealizationStatusText();
+            $scoring = $schedule->getScoring();
+
+            // for periode of semesters
+            if(in_array($periode, ['semester-1', 'semester-2'])){
+                if($scoring == 0.5){
+                    $scoring = 1;
+                }
+            }else{ // for periode of specific month
+                $planned_month = $schedule->planned_from->month;
+                $realized_month = $schedule->realized_from ? $schedule->realized_from->month : null;
+                if(!empty($realized_month) && $realized_month != $planned_month){
+                    if(intval($periode) != $planned_month){
+                        $realizationDate = $schedule->getRealizationStatusText(true);
+                    }
+                }
+            }
+            
+            if($schedule->is_pkpt == 1){
+                $totalPkptPlan += 1;
+                $totalPkptRealization += $scoring;
+            } else {
+                $totalNonPkptPlan += 1;
+                $totalNonPkptRealization += $scoring;
+            }
+            
+            $sheet->setCellValue('A' . $row, $index + 1);
+            $sheet->setCellValue('B' . $row, $schedule->name);
+            $sheet->setCellValue('C' . $row, $schedule->is_pkpt ? 'PKPT' : 'Non-PKPT');
+            $sheet->setCellValue('D' . $row, $plannedDate);
+            $sheet->setCellValue('E' . $row, strip_tags($realizationDate));
+            $sheet->setCellValue('F' . $row, $schedule->is_pkpt ? '✓' : '');
+            $sheet->setCellValue('G' . $row, !$schedule->is_pkpt ? '✓' : '');
+            $sheet->setCellValue('H' . $row, $schedule->is_pkpt ? $scoring : '');
+            $sheet->setCellValue('I' . $row, !$schedule->is_pkpt ? $scoring : '');
+            
+            $row++;
+        }
+        
+        // Add totals row
+        $sheet->setCellValue('A' . $row, 'Total');
+        $sheet->setCellValue('F' . $row, $totalPkptPlan);
+        $sheet->setCellValue('G' . $row, $totalNonPkptPlan);
+        $sheet->setCellValue('H' . $row, $totalPkptRealization);
+        $sheet->setCellValue('I' . $row, $totalNonPkptRealization);
+        
+        // Add percentage row
+        $row++;
+        $sheet->setCellValue('A' . $row, 'Prosentase');
+        $sheet->setCellValue('H' . $row, $totalPkptPlan > 0 ? number_format($totalPkptRealization / $totalPkptPlan * 100, 2) . '%' : '-');
+        $sheet->setCellValue('I' . $row, $totalNonPkptPlan > 0 ? number_format($totalNonPkptRealization / $totalNonPkptPlan * 100, 2) . '%' : '-');
+        
+        // Style totals
+        $sheet->getStyle('A' . ($row-1) . ':I' . $row)->getFont()->setBold(true);
+        
+        // Auto size columns
+        foreach(range('A','I') as $column) {
+            $sheet->getColumnDimension($column)->setAutoSize(true);
+        }
+        
+        // Create and return Excel file
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="Laporan_Kepatuhan_PKPT_' . $year . '_' . $periode . '.xlsx"');
+        header('Cache-Control: max-age=0');
+        
+        $writer->save('php://output');
+        exit;
+    }
+
+    private function getPeriodeText($periode)
+    {
+        $periodeMap = [
+            'semester-1' => 'Semester 1',
+            'semester-2' => 'Semester 2',
+            '01' => 'Januari', '02' => 'Februari', '03' => 'Maret',
+            '04' => 'April', '05' => 'Mei', '06' => 'Juni',
+            '07' => 'Juli', '08' => 'Agustus', '09' => 'September',
+            '10' => 'Oktober', '11' => 'November', '12' => 'Desember'
+        ];
+        
+        return $periodeMap[$periode] ?? $periode;
     }
 }

@@ -24,6 +24,8 @@ Route::prefix('sched')->group(function () {
 
     Route::get('/report', [ScheduleApi::class, 'report']);
 
+    Route::get('/report-excel', [ScheduleApi::class, 'reportExcel']);
+
     // Route::post('/reqdoc_update', [PermitApi::class, 'reqdoc_update']);
     // Route::post('/request_update', [PermitApi::class, 'request_update']);
 });
