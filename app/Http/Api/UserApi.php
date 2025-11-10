@@ -79,46 +79,81 @@ class UserApi extends Controller
             'data' => $data
         ]);
     }
-    
+
     public function save(){
         $params = request()->all();
+        $response = new ApiResponse();
 
-        // $params = request()->validate([
-        //     'name' => 'required|string|max:255',
-        //     'description' => 'nullable|string',
-        //     'planned_from' => 'required|date',
-        //     'planned_to' => 'required|date|after_or_equal:jadwal_mulai',
-        //     'is_pkpt' => 'boolean'
-        // ]);
-
-        // Konversi format tanggal jika diperlukan
-        $planned_from = Carbon::createFromFormat('d-m-Y', $params['planned_from'])->format('Y-m-d');
-        $planned_to = Carbon::createFromFormat('d-m-Y', $params['planned_to'])->format('Y-m-d');
-
-        $schedule = null;
-        if(empty($params['edit_id'])){
-            $schedule = new Schedule([
-                'unit_id' => $params['unit_id'],
-                'name' => $params['name'],
-                'description' => $params['description'] ?? null,
-                'planned_from' => $planned_from,
-                'planned_to' => $planned_to,
-                'is_pkpt' => isset($params['is_pkpt'])
+        DB::beginTransaction();
+        try {
+            $validator = Validator::make($params, [
+                // 'name' => 'required|string|max:255',
+                'email' => 'nullable|email',
+                'login_type' => 'required|in:manual,google',
             ]);
-        }else{
-            $schedule = Schedule::where('sch_id', $params['edit_id'])->first();
 
-            $data = $params;
-            unset($data['edit_id']);
-            $data['planned_from'] = $planned_from;
-            $data['planned_to'] = $planned_to;
-            $data['is_pkpt'] = isset($params['is_pkpt']) && $params['is_pkpt'] == 'on';
-            $schedule->update($data);
+            if ($validator->fails()) {
+                return response()->json(new ApiResponse(null, 1, $validator->errors()->first()));
+            }
+
+            // Check if user already exists with email (for Google) or username (for manual)
+            if ($params['login_type'] === 'google') {
+                $existingUser = User::where('email', $params['email'])->first();
+                if ($existingUser) {
+                    return response()->json(new ApiResponse(null, 1, 'Email sudah terdaftar'));
+                }
+            } else {
+                $existingUser = User::where('username', $params['username'])->first();
+                if ($existingUser) {
+                    return response()->json(new ApiResponse(null, 1, 'Username sudah terdaftar'));
+                }
+            }
+
+            // Create user data
+            $userData = [
+                // 'name' => $params['name'],
+                'name' => $params['email'],
+                'email' => $params['email'] ?? null,
+                'description' => $params['description'] ?? null,
+                'is_disabled' => !($params['is_active'] ?? true),
+                'is_google_login' => $params['login_type'] === 'google' ? 1 : 0,
+            ];
+
+            // Add username and password for manual login
+            if ($params['login_type'] === 'manual') {
+                $userData['username'] = $params['username'];
+                $userData['password'] = bcrypt($params['password']);
+            } else {
+                // // For Google users, generate a random username from email
+                // $userData['username'] = explode('@', $params['email'])[0] . '_google';
+                $userData['username'] = $params['email'];
+            }
+
+            $user = User::create($userData);
+
+            // Process and save roles
+            if (isset($params['roles']) && is_array($params['roles'])) {
+                foreach ($params['roles'] as $roleData) {
+                    if (!empty($roleData['role'])) {
+                        MxUserRole::create([
+                            'user_id' => $user->user_id,
+                            'role' => $roleData['role'],
+                            'name' => $roleData['role'],
+                            'unit_id' => $roleData['unit_id'] ?? null
+                        ]);
+                    }
+                }
+            }
+
+            $response->message = 'User berhasil dibuat';
+            DB::commit();
+        } catch (\Exception $e) {
+            $response->status = 1;
+            $response->message = 'Error: ' . $e->getMessage();
+            DB::rollBack();
         }
 
-        $schedule->save();
-
-        return response()->json(new ApiResponse());
+        return response()->json($response);
     }
 
     public function roles_save(){

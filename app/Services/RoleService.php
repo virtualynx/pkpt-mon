@@ -32,12 +32,16 @@ class RoleService
     }
 
     public function listAvailableRoles(){
-        $results = MxUserRole::query()
-            // ->select('role', 'name')
-            // ->distinct()
+        $results = [];
+
+        $rs = MxUserRole::query()
+            ->select('role')
+            ->distinct()
             ->get();
 
-        $results = json_decode(json_encode($results));
+        foreach($rs as $row){
+            $results []= $row['role'];
+        }
 
         return $results;
     }

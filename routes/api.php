@@ -34,4 +34,5 @@ Route::prefix('user')->group(function () {
     Route::get('/dt_list', [UserApi::class, 'dt_list']);
     Route::get('/list', [UserApi::class, 'dt_list']);
     Route::post('/roles_save', [UserApi::class, 'roles_save']);
+    Route::post('/save', [UserApi::class, 'save']);
 });

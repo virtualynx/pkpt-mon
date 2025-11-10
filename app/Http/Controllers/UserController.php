@@ -26,7 +26,7 @@ class UserController extends Controller
         // $units = $this->roleService->getUnitsByUserId($user_id);
 
         return view('pages.user_manage', [
-            'roles' => [],
+            'roles' => $this->roleService->listAvailableRoles(),
             'units' => Unit::where('is_disabled', 0)->get()
         ]);
     }
