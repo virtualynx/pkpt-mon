@@ -206,13 +206,14 @@ class ScheduleApi extends Controller
 
             // for periode of semesters
             if(in_array($params['periode'], ['semester-1', 'semester-2'])){
-                if($scoring == 0.5){
-                    $scoring = 1;
-                }
+                // if($scoring == 0.5){
+                //     $scoring = 1;
+                // }
             }else{ // for periode of specific month
                 if(!empty($realized_month) && $realized_month != $planned_month){
                     if(intval($params['periode']) != $planned_month){
                         $realization_text = $row->getRealizationStatusText(true);
+                        $scoring = 0;
                     }
                 }
             }
@@ -310,15 +311,16 @@ class ScheduleApi extends Controller
 
             // for periode of semesters
             if(in_array($periode, ['semester-1', 'semester-2'])){
-                if($scoring == 0.5){
-                    $scoring = 1;
-                }
+                // if($scoring == 0.5){
+                //     $scoring = 1;
+                // }
             }else{ // for periode of specific month
                 $planned_month = $schedule->planned_from->month;
                 $realized_month = $schedule->realized_from ? $schedule->realized_from->month : null;
                 if(!empty($realized_month) && $realized_month != $planned_month){
                     if(intval($periode) != $planned_month){
                         $realizationDate = $schedule->getRealizationStatusText(true);
+                        $scoring = 0;
                     }
                 }
             }
